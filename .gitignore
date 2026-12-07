@@ -40,3 +40,20 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# ambiente local e capturas do Playwright
+scripts/local/.env.generated
+scripts/local/.migrations-stash/
+scripts/local/app.env
+scripts/local/certs/
+scripts/local/externos.log
+scripts/local/externos.pid
+e2e/capturas/
+e2e/test-results/
+e2e/playwright-report/
+playwright-report/
+test-results/
+
+# estado local da Supabase CLI
+src/server/supabase/.temp/
+src/server/supabase/.branches/
