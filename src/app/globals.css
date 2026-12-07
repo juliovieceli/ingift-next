@@ -1,0 +1,274 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary-50: #edfafa;
+  --color-primary-100: #d5f4f4;
+  --color-primary-200: #afeaea;
+  --color-primary-300: #7ddcdc;
+  --color-primary-400: #4dcaca;
+  --color-primary-500: #3cbdbd;
+  --color-primary-600: #2e9a9a;
+  --color-primary-700: #267c7c;
+  --color-primary-800: #226363;
+  --color-primary-900: #205252;
+  --color-primary-950: #0e3333;
+
+  --color-secondary-50: #f5f3f8;
+  --color-secondary-100: #e8e4ef;
+  --color-secondary-200: #d1c9df;
+  --color-secondary-300: #b3a5c8;
+  --color-secondary-400: #8f7aa8;
+  --color-secondary-500: #6b5588;
+  --color-secondary-600: #533a6e;
+  --color-secondary-700: #432a5c;
+  --color-secondary-800: #351f52;
+  --color-secondary-900: #2a1842;
+  --color-secondary-950: #1a0f2a;
+
+  --color-sucesso: #22a06b;
+  --color-alerta: #e2a336;
+  --color-erro: #ca3521;
+}
+
+:root {
+  --fundo: #fafcfc;
+  --superficie: #ffffff;
+  --superficie-elevada: #ffffff;
+  --texto: #205252;
+  --texto-secundario: #2e9a9a;
+  --texto-muted: #4dcaca;
+  --borda: #d5f4f4;
+  --primaria: #3cbdbd;
+  --primaria-fg: #ffffff;
+  --secundaria: #351f52;
+  --secundaria-fg: #ffffff;
+  --scrollbar-track: #e0f2f2;
+  --scrollbar-thumb: #3cbdbd;
+  --scrollbar-thumb-hover: #2e9a9a;
+}
+
+.dark {
+  --fundo: #18181b;
+  --superficie: #27272a;
+  --superficie-elevada: #3f3f46;
+  --texto: #fafafa;
+  --texto-secundario: #a1a1aa;
+  --texto-muted: #71717a;
+  --borda: #3f3f46;
+  --primaria: #3cbdbd;
+  --primaria-fg: #ffffff;
+  --secundaria: #8f7aa8;
+  --secundaria-fg: #ffffff;
+  --scrollbar-track: #3f3f46;
+  --scrollbar-thumb: #3cbdbd;
+  --scrollbar-thumb-hover: #4dcaca;
+}
+
+body {
+  background-color: var(--fundo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+/* Scrollbar global — Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+/* Scrollbar global — Chrome, Safari, Edge */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 9999px;
+  border: 2px solid var(--scrollbar-track);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}
+
+*::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+
+dialog {
+  margin: 0;
+  border: none;
+  padding: 0;
+}
+
+dialog:not([open]) {
+  display: none !important;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Landing — animações */
+@keyframes float-orb {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -20px) scale(1.05); }
+  66% { transform: translate(-20px, 15px) scale(0.95); }
+}
+
+@keyframes entrada-hero {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes texto-rotativo-entra {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes texto-rotativo-sai {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+
+@keyframes bounce-scroll {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+
+.entrada-hero {
+  animation: entrada-hero 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.texto-rotativo-entra {
+  animation: texto-rotativo-entra 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.texto-rotativo-sai {
+  animation: texto-rotativo-sai 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.orb-float {
+  animation: float-orb 20s ease-in-out infinite;
+}
+
+.orb-float-delay {
+  animation: float-orb 25s ease-in-out infinite reverse;
+}
+
+.indicador-scroll {
+  animation: bounce-scroll 2s ease-in-out infinite;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hero-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.hero-spotlight {
+  background: radial-gradient(
+    600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(61, 189, 189, 0.12),
+    transparent 40%
+  );
+}
+
+.texto-gradiente {
+  background: linear-gradient(135deg, #b3a5c8, #4dcaca);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.secao-lazy {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 500px;
+}
+
+@keyframes splash-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(0.97); }
+}
+
+@keyframes splash-bar {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(320%); }
+}
+
+.splash-logo {
+  animation: splash-pulse 2s ease-in-out infinite;
+}
+
+.splash-bar {
+  animation: splash-bar 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entrada-hero,
+  .texto-rotativo-entra,
+  .texto-rotativo-sai,
+  .orb-float,
+  .orb-float-delay,
+  .indicador-scroll,
+  .splash-logo,
+  .splash-bar {
+    animation: none !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

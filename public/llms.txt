@@ -1,0 +1,41 @@
+# InGift
+
+> Impressão 3D personalizada no Brasil: prototipagem, peças sob medida, brindes corporativos e loja de produtos exclusivos.
+
+A InGift transforma ideias em objetos reais com qualidade e precisão. Atendemos pessoas e empresas que precisam de impressão 3D para presentes, protótipos, lotes e peças únicas.
+
+## Proposta de valor
+
+- Impressão 3D com acabamento profissional
+- Peças personalizadas e prototipagem rápida
+- Brindes e itens corporativos sob demanda
+- Loja online de produtos 3D prontos para compra
+- Orçamento via WhatsApp e atendimento direto
+
+## Páginas principais
+
+- [Início](/): landing com serviços, portfólio e contato
+- [Loja](/loja): catálogo de peças de impressão 3D à venda
+- [Carrinho](/loja/carrinho): itens selecionados (área de compra)
+- [Checkout](/loja/checkout): finalização do pedido (login obrigatório)
+- [Criar conta](/conta/cadastro): cadastro de cliente
+- [Entrar](/conta/login): acesso à conta e pedidos
+
+## Seções da landing
+
+- Serviços de impressão 3D (`/#servicos`)
+- Portfólio de trabalhos (`/#portfolio`)
+- Sobre a InGift (`/#sobre` implícito na página inicial)
+- Contato e redes (`/#contato`)
+
+## Áreas privadas (não indexar)
+
+- `/admin` — painel administrativo
+- `/api` — APIs internas
+- `/conta/pedidos` — pedidos do cliente autenticado
+
+## Contato
+
+Site: use a URL canônica configurada em produção (`NEXT_PUBLIC_SITE_URL`).
+Sitemap: `/sitemap.xml`
+Robots: `/robots.txt`

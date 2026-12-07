@@ -1,0 +1,5 @@
+# Supabase — ingift-next (src/server/supabase)
+# Link: npx supabase link --project-ref SEU_REF --workdir src/server
+
+[functions.landing]
+verify_jwt = false
