@@ -54,7 +54,7 @@ function ConteudoSidebar({ onNavegar }: { onNavegar?: () => void }) {
   return (
     <>
       <div className="flex items-center gap-2 border-b border-[var(--borda)] p-4">
-        <img src="/marca/sublogo.png" alt="InGift" className="h-8" decoding="async" />
+        <img src="/marca/logo-placeholder.svg" alt="InGift" className="h-8" decoding="async" />
         <span className="text-sm font-bold text-[var(--texto)]">Admin</span>
       </div>
       <nav className="flex-1 space-y-1 overflow-y-auto p-3">

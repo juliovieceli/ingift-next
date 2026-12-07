@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useAoMudar } from '@/hooks/useAoMudar'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import { configuracoesApi, financeiroApi, pedidosApi } from '@/lib/api'
@@ -72,7 +73,7 @@ export function ModalPagamentoPedido({
     queryFn: async () => financeiroApi.listarPlanoContas() as Promise<FinanceiroPlanoConta[]>,
   })
 
-  useEffect(() => {
+  useAoMudar([aberto, precoTotal, pedidoId], () => {
     if (!aberto) return
     setCanal('presencial')
     setLiquidoBase(String(Number(precoTotal) || 0))
@@ -83,18 +84,18 @@ export function ModalPagamentoPedido({
     setObservacoes('')
     setErro('')
     setErroShopee('')
-  }, [aberto, precoTotal, pedidoId])
+  })
 
-  useEffect(() => {
+  useAoMudar([aberto, canal, liquidoBase, precoTotal], () => {
     if (!aberto || canal !== 'presencial') return
     setValorTaxa('0')
     setAnuncioManual(false)
     setTaxaManual(false)
     setErroShopee('')
     setValorVenda(String(Number(liquidoBase) || Number(precoTotal) || 0))
-  }, [aberto, canal, liquidoBase, precoTotal])
+  })
 
-  useEffect(() => {
+  useAoMudar([aberto, canal, liquidoBase, anuncioManual, taxaManual], () => {
     if (!aberto || canal !== 'shopee' || anuncioManual || taxaManual) return
     const liquido = Number(liquidoBase)
     try {
@@ -105,9 +106,9 @@ export function ModalPagamentoPedido({
     } catch (e) {
       setErroShopee(e instanceof Error ? e.message : 'Não foi possível calcular a taxa Shopee')
     }
-  }, [aberto, canal, liquidoBase, anuncioManual, taxaManual])
+  })
 
-  useEffect(() => {
+  useAoMudar([aberto, canal, valorVenda, anuncioManual, taxaManual], () => {
     if (!aberto || canal !== 'shopee' || !anuncioManual || taxaManual) return
     const anuncio = Number(valorVenda)
     try {
@@ -116,7 +117,7 @@ export function ModalPagamentoPedido({
     } catch (e) {
       setErroShopee(e instanceof Error ? e.message : 'Preço de anúncio inválido para as faixas Shopee')
     }
-  }, [aberto, canal, valorVenda, anuncioManual, taxaManual])
+  })
 
   const sugestao: ResultadoTaxasShopee | null = useMemo(() => {
     if (canal !== 'shopee') return null

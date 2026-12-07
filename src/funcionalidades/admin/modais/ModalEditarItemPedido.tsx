@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useAoMudar } from '@/hooks/useAoMudar'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { pedidosApi } from '@/lib/api'
 import { Botao } from '@/componentes/ui/Botao'
@@ -29,13 +30,13 @@ export function ModalEditarItemPedido({ aberto, pedidoId, item, onFechar }: Prop
   const [valorTotal, setValorTotal] = useState('0')
   const [erro, setErro] = useState('')
 
-  useEffect(() => {
+  useAoMudar([aberto, item], () => {
     if (!aberto || !item) return
     setDescricao(item.descricao)
     setQuantidade(String(item.quantidade))
     setValorTotal(String(item.valorTotal))
     setErro('')
-  }, [aberto, item])
+  })
 
   const salvar = useMutation({
     mutationFn: async () => {

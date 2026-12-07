@@ -43,11 +43,29 @@ export default function CarrinhoPage() {
   }
 
   useEffect(() => {
-    carregar()
+    let cancelado = false
+    lojaApi
+      .carrinho(true)
+      .then((data) => {
+        if (cancelado) return
+        const d = data as { itens?: ItemCarrinho[]; subtotal?: number }
+        setItens(d.itens ?? [])
+        setSubtotal(Number(d.subtotal ?? 0))
+      })
+      .finally(() => {
+        if (!cancelado) setCarregando(false)
+      })
     authApi
       .sessao()
-      .then(setSessao)
-      .catch(() => setSessao({ logado: false }))
+      .then((s) => {
+        if (!cancelado) setSessao(s)
+      })
+      .catch(() => {
+        if (!cancelado) setSessao({ logado: false })
+      })
+    return () => {
+      cancelado = true
+    }
   }, [])
 
   async function alterarQtd(portfolioItemId: string, quantidade: number, skuId?: string | null) {

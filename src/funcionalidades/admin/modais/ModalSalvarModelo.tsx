@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useAoMudar } from '@/hooks/useAoMudar'
 import { Botao } from '@/componentes/ui/Botao'
 import { Input } from '@/componentes/ui/Input'
 import { Modal } from '@/componentes/ui/Modal'
@@ -22,9 +23,9 @@ export function ModalSalvarModelo({
 }: Props) {
   const [nome, setNome] = useState(nomeSugerido)
 
-  useEffect(() => {
+  useAoMudar([aberto, nomeSugerido], () => {
     if (aberto) setNome(nomeSugerido)
-  }, [aberto, nomeSugerido])
+  })
 
   const tentarSalvar = () => {
     const n = nome.trim()

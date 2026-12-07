@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { useAoMudar } from '@/hooks/useAoMudar'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { cmsApi, configuracoesApi, coresApi, modelosApi } from '@/lib/api'
 import { Botao } from '@/componentes/ui/Botao'
@@ -223,7 +224,7 @@ function FormularioProduto({
 
   const temModeloSelecionado = modelosLinha.some((m) => m.modeloId)
 
-  useEffect(() => {
+  useAoMudar([item], () => {
     const v = valoresIniciais(item)
     setTitulo(v.titulo)
     setDescricao(v.descricao)
@@ -240,9 +241,14 @@ function FormularioProduto({
       setModelosLinha([])
       setSkus([{ rotulo: 'Padrão', corId: '', estoque: 0, precoVenda: '', ativo: true, exigeTexto: false, ordem: 0 }])
       setEixos([])
-      return
     }
+  })
+
+  useEffect(() => {
+    if (!item) return
+    let cancelado = false
     void cmsApi.obterSkusProduto(item.id).then((data) => {
+      if (cancelado) return
       const mods = (data.modelos ?? []) as { modeloId: string; quantidade: number }[]
       setModelosLinha(mods.map((m) => ({ modeloId: m.modeloId, quantidade: Number(m.quantidade) || 1 })))
       const lista = (data.skus ?? []) as {
@@ -272,6 +278,9 @@ function FormularioProduto({
         )
       }
     })
+    return () => {
+      cancelado = true
+    }
   }, [item])
 
   const marcarDisponivel = (valor: boolean) => {

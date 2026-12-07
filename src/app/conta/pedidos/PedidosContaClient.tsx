@@ -20,14 +20,18 @@ export default function PedidosContaPage() {
   const params = useSearchParams()
   const [prePedidos, setPrePedidos] = useState<Record<string, unknown>[]>([])
   const [pedidos, setPedidos] = useState<Record<string, unknown>[]>([])
-  const [sucesso, setSucesso] = useState(false)
+  const sucesso = params.get('sucesso') === '1'
 
   useEffect(() => {
-    if (params.get('sucesso') === '1') setSucesso(true)
+    let cancelado = false
     contaApi.compras().then((data) => {
+      if (cancelado) return
       setPrePedidos((data.prePedidos as Record<string, unknown>[]) ?? [])
       setPedidos((data.pedidos as Record<string, unknown>[]) ?? [])
     })
+    return () => {
+      cancelado = true
+    }
   }, [params])
 
   const pendentes = prePedidos.filter((p) => p.status !== 'convertido')

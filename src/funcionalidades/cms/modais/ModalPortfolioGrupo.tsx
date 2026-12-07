@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { cmsApi } from '@/lib/api'
 import { Botao } from '@/componentes/ui/Botao'
@@ -54,16 +54,6 @@ function FormularioPortfolioGrupo({
   const [publicado, setPublicado] = useState(init.publicado)
   const [erro, setErro] = useState('')
   const { confirmar, Confirmacao } = useConfirmacao()
-
-  useEffect(() => {
-    const v = valoresIniciais(grupo)
-    setNome(v.nome)
-    setDescricao(v.descricao)
-    setUrlsImagem(v.urlsImagem)
-    setOrdem(v.ordem)
-    setPublicado(v.publicado)
-    setErro('')
-  }, [grupo])
 
   const salvar = useMutation({
     mutationFn: async () => {

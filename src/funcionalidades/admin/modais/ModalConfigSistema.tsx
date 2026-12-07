@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useAoMudar } from '@/hooks/useAoMudar'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { configuracoesApi, financeiroApi } from '@/lib/api'
 import { Botao } from '@/componentes/ui/Botao'
@@ -46,8 +47,40 @@ const formVazio = {
   freteRemetenteUf: '',
 }
 
+function formDeConfig(config: ConfigSistema | null) {
+  if (!config) return formVazio
+  return {
+    validadeOrcamentoDias: config.validadeOrcamentoDias,
+    templateMargemMultiplicador: Number(config.templateMargemMultiplicador),
+    templateTaxaFalha: Number(config.templateTaxaFalha),
+    templateTaxaMarketplace: Number(config.templateTaxaMarketplace),
+    templateCustoEmbalagem: Number(config.templateCustoEmbalagem),
+    templateCustoFrete: Number(config.templateCustoFrete),
+    templateCustoAcabamento: Number(config.templateCustoAcabamento),
+    templateOutrosFixos: Number(config.templateOutrosFixos),
+    pedidoFechamentoContaCaixaId: config.pedidoFechamentoContaCaixaId ?? '',
+    pedidoFechamentoPlanoReceitaId: config.pedidoFechamentoPlanoReceitaId ?? '',
+    pedidoFechamentoPlanoDespesaTaxaId: config.pedidoFechamentoPlanoDespesaTaxaId ?? '',
+    cepOrigem: config.cepOrigem ?? '',
+    pacotePadraoComprimentoCm: Number(config.pacotePadraoComprimentoCm ?? 25),
+    pacotePadraoLarguraCm: Number(config.pacotePadraoLarguraCm ?? 19),
+    pacotePadraoAlturaCm: Number(config.pacotePadraoAlturaCm ?? 5),
+    pacotePadraoPesoMinimoG: Number(config.pacotePadraoPesoMinimoG ?? 300),
+    freteRemetenteNome: config.freteRemetenteNome ?? '',
+    freteRemetenteDocumento: config.freteRemetenteDocumento ?? '',
+    freteRemetenteTelefone: config.freteRemetenteTelefone ?? '',
+    freteRemetenteEmail: config.freteRemetenteEmail ?? '',
+    freteRemetenteLogradouro: config.freteRemetenteLogradouro ?? '',
+    freteRemetenteNumero: config.freteRemetenteNumero ?? '',
+    freteRemetenteComplemento: config.freteRemetenteComplemento ?? '',
+    freteRemetenteBairro: config.freteRemetenteBairro ?? '',
+    freteRemetenteCidade: config.freteRemetenteCidade ?? '',
+    freteRemetenteUf: config.freteRemetenteUf ?? '',
+  }
+}
+
 export function ModalConfigSistema({ aberto, config, onFechar, onSalvo }: Props) {
-  const [form, setForm] = useState(formVazio)
+  const [form, setForm] = useState(() => formDeConfig(config))
   const [erro, setErro] = useState('')
 
   const contas = useQuery({
@@ -68,39 +101,10 @@ export function ModalConfigSistema({ aberto, config, onFechar, onSalvo }: Props)
   const planosReceita = (planos.data ?? []).filter((p) => p.ativo && p.tipo === 'receita')
   const planosDespesa = (planos.data ?? []).filter((p) => p.ativo && p.tipo === 'despesa')
 
-  useEffect(() => {
-    if (config) {
-      setForm({
-        validadeOrcamentoDias: config.validadeOrcamentoDias,
-        templateMargemMultiplicador: Number(config.templateMargemMultiplicador),
-        templateTaxaFalha: Number(config.templateTaxaFalha),
-        templateTaxaMarketplace: Number(config.templateTaxaMarketplace),
-        templateCustoEmbalagem: Number(config.templateCustoEmbalagem),
-        templateCustoFrete: Number(config.templateCustoFrete),
-        templateCustoAcabamento: Number(config.templateCustoAcabamento),
-        templateOutrosFixos: Number(config.templateOutrosFixos),
-        pedidoFechamentoContaCaixaId: config.pedidoFechamentoContaCaixaId ?? '',
-        pedidoFechamentoPlanoReceitaId: config.pedidoFechamentoPlanoReceitaId ?? '',
-        pedidoFechamentoPlanoDespesaTaxaId: config.pedidoFechamentoPlanoDespesaTaxaId ?? '',
-        cepOrigem: config.cepOrigem ?? '',
-        pacotePadraoComprimentoCm: Number(config.pacotePadraoComprimentoCm ?? 25),
-        pacotePadraoLarguraCm: Number(config.pacotePadraoLarguraCm ?? 19),
-        pacotePadraoAlturaCm: Number(config.pacotePadraoAlturaCm ?? 5),
-        pacotePadraoPesoMinimoG: Number(config.pacotePadraoPesoMinimoG ?? 300),
-        freteRemetenteNome: config.freteRemetenteNome ?? '',
-        freteRemetenteDocumento: config.freteRemetenteDocumento ?? '',
-        freteRemetenteTelefone: config.freteRemetenteTelefone ?? '',
-        freteRemetenteEmail: config.freteRemetenteEmail ?? '',
-        freteRemetenteLogradouro: config.freteRemetenteLogradouro ?? '',
-        freteRemetenteNumero: config.freteRemetenteNumero ?? '',
-        freteRemetenteComplemento: config.freteRemetenteComplemento ?? '',
-        freteRemetenteBairro: config.freteRemetenteBairro ?? '',
-        freteRemetenteCidade: config.freteRemetenteCidade ?? '',
-        freteRemetenteUf: config.freteRemetenteUf ?? '',
-      })
-    }
+  useAoMudar([config, aberto], () => {
+    if (config) setForm(formDeConfig(config))
     setErro('')
-  }, [config, aberto])
+  })
 
   const num = (campo: keyof typeof form, v: string) => setForm({ ...form, [campo]: +v })
 

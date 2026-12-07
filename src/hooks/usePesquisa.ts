@@ -6,16 +6,15 @@ export function usePesquisa<T>(
   debounceMs = 0,
 ) {
   const [termo, setTermo] = useState('')
-  const [termoDebounced, setTermoDebounced] = useState('')
+  const [termoAtrasado, setTermoAtrasado] = useState('')
 
   useEffect(() => {
-    if (debounceMs === 0) {
-      setTermoDebounced(termo)
-      return
-    }
-    const t = setTimeout(() => setTermoDebounced(termo), debounceMs)
+    if (debounceMs === 0) return
+    const t = setTimeout(() => setTermoAtrasado(termo), debounceMs)
     return () => clearTimeout(t)
   }, [termo, debounceMs])
+
+  const termoDebounced = debounceMs === 0 ? termo : termoAtrasado
 
   const filtrados = useMemo(() => {
     const q = termoDebounced.trim().toLowerCase()

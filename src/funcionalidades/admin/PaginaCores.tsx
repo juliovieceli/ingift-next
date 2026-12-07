@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useAoMudar } from '@/hooks/useAoMudar'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Palette } from 'lucide-react'
 import { coresApi } from '@/lib/api'
@@ -38,14 +39,14 @@ export function PaginaCores() {
     queryFn: () => coresApi.listar() as Promise<Cor[]>,
   })
 
-  useEffect(() => {
+  useAoMudar([aberto, editando], () => {
     if (!aberto) return
     setNome(editando?.nome ?? '')
     setHex(editando?.hex ?? '#888888')
     setOrdem(editando?.ordem ?? 0)
     setAtivo(editando?.ativo ?? true)
     setErro('')
-  }, [aberto, editando])
+  })
 
   const salvar = useMutation({
     mutationFn: async () => {

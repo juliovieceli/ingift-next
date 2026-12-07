@@ -10,6 +10,7 @@ import { FormularioItemAvulso } from '@/funcionalidades/admin/FormularioItemAvul
 import { FormularioPecaOrcamento } from '@/funcionalidades/admin/FormularioPecaOrcamento'
 import { pecaVazia, validarPecaOrcamento, type ErrosPecaOrcamento } from '@/funcionalidades/admin/pecaOrcamentoHelpers'
 import { useConfirmacao } from '@/hooks/useConfirmacao'
+import { useAoMudar } from '@/hooks/useAoMudar'
 import { ModalSalvarModelo } from '@/funcionalidades/admin/modais/ModalSalvarModelo'
 import { ModalDivergenciaPrecos } from '@/funcionalidades/admin/modais/ModalDivergenciaPrecos'
 import { PainelConfigCalculadora } from '@/funcionalidades/admin/PainelConfigCalculadora'
@@ -143,23 +144,22 @@ export function ModalCalculadora({
     return lista[0]
   }, [impressoras.data, impressoraId])
 
-  useEffect(() => {
-    if (!aberto) return
-    const padrao = (taxasGateway.data ?? []).find((t) => t.ativo && t.padraoPresencial)
-    if (!padrao) return
+  const padraoGateway = (taxasGateway.data ?? []).find((t) => t.ativo && t.padraoPresencial)
+  useAoMudar([aberto, taxasGateway.data, itemEdicao, modeloEdicao], () => {
+    if (!aberto || !padraoGateway) return
     // Só aplica padrão em item/modelo novo (gateway ainda zerado)
     setParams((p) => {
       if (p.taxaGatewayPercentual !== 0 || p.taxaGatewayFixa !== 0) return p
       if (itemEdicao || modeloEdicao) return p
       return {
         ...p,
-        taxaGatewayPercentual: Number(padrao.percentual),
-        taxaGatewayFixa: Number(padrao.taxaFixa),
+        taxaGatewayPercentual: Number(padraoGateway.percentual),
+        taxaGatewayFixa: Number(padraoGateway.taxaFixa),
       }
     })
-  }, [aberto, taxasGateway.data, itemEdicao, modeloEdicao])
+  })
 
-  useEffect(() => {
+  useAoMudar([aberto, itemEdicao, tipoItem, modoModelo, modeloEdicao, modeloIdInicial], () => {
     if (!aberto) return
     setErro('')
     setErrosCampo({})
@@ -172,11 +172,9 @@ export function ModalCalculadora({
 
     if (modoModelo) {
       if (modeloEdicao) {
-        const { peca: p, config: c, params: pm, configuracaoImpressoraId } = modeloParaPeca(modeloEdicao)
+        const { peca: p, params: pm } = modeloParaPeca(modeloEdicao)
         setPeca(clonarPeca(p))
-        impressoraCalculoStore.setConfig(c)
         setParams(pm)
-        impressoraCalculoStore.setImpressoraId(configuracaoImpressoraId ?? '')
         setNomeModelo(modeloEdicao.nome)
         setUrlModelo(modeloEdicao.urlModelo ?? '')
         setUrlsImagem(modeloEdicao.urlsImagem ?? [])
@@ -193,7 +191,6 @@ export function ModalCalculadora({
     }
 
     if (itemEdicao) {
-      impressoraCalculoStore.setConfig(configDeItemPedido(itemEdicao))
       setModeloIdUsado(itemEdicao.modeloId ?? modeloIdInicial)
       if (tipoItem === 'peca') {
         const { peca: p, params: pm } = itemPedidoParaPeca(itemEdicao)
@@ -209,7 +206,20 @@ export function ModalCalculadora({
       setParams(paramsMargemDeConfig(impressoraCalculoStore.getState().config))
       setModeloIdUsado(modeloIdInicial)
     }
-  }, [aberto, itemEdicao, tipoItem, modoModelo, modeloEdicao, modeloIdInicial])
+  })
+
+  useEffect(() => {
+    if (!aberto) return
+    if (modoModelo && modeloEdicao) {
+      const { config: c, configuracaoImpressoraId } = modeloParaPeca(modeloEdicao)
+      impressoraCalculoStore.setConfig(c)
+      impressoraCalculoStore.setImpressoraId(configuracaoImpressoraId ?? '')
+      return
+    }
+    if (!modoModelo && itemEdicao) {
+      impressoraCalculoStore.setConfig(configDeItemPedido(itemEdicao))
+    }
+  }, [aberto, itemEdicao, modoModelo, modeloEdicao])
 
   useEffect(() => {
     if (!aberto || !impressoras.data) return

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useAoMudar } from '@/hooks/useAoMudar'
 import { Botao } from '@/componentes/ui/Botao'
 import { Modal } from '@/componentes/ui/Modal'
 
@@ -24,9 +25,9 @@ export function ModalDetalhePortfolio({
   const [indiceAtivo, setIndiceAtivo] = useState(0)
   const imagemPrincipal = urlsImagem[indiceAtivo] ?? urlsImagem[0]
 
-  useEffect(() => {
+  useAoMudar([aberto, titulo, urlsImagem], () => {
     if (aberto) setIndiceAtivo(0)
-  }, [aberto, titulo, urlsImagem])
+  })
 
   return (
     <Modal aberto={aberto} onFechar={onFechar} titulo={titulo} largura="xl">

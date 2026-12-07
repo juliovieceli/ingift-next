@@ -10,14 +10,14 @@ function ConteudoConfirmar() {
   const params = useSearchParams()
   const router = useRouter()
   const token = params.get('token') ?? ''
-  const [erro, setErro] = useState('')
+  const [erroReq, setErroReq] = useState('')
   const [ok, setOk] = useState(false)
+  const erro = token
+    ? erroReq
+    : 'Link inválido. Solicite um novo e-mail de confirmação.'
 
   useEffect(() => {
-    if (!token) {
-      setErro('Link inválido. Solicite um novo e-mail de confirmação.')
-      return
-    }
+    if (!token) return
     let cancelado = false
     ;(async () => {
       try {
@@ -27,7 +27,7 @@ function ConteudoConfirmar() {
         router.replace(urlLogin({ confirmado: true }))
       } catch (err) {
         if (cancelado) return
-        setErro(err instanceof Error ? err.message : 'Não foi possível confirmar o e-mail')
+        setErroReq(err instanceof Error ? err.message : 'Não foi possível confirmar o e-mail')
       }
     })()
     return () => {

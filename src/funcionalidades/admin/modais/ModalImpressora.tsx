@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useAoMudar } from '@/hooks/useAoMudar'
 import { useMutation } from '@tanstack/react-query'
 import { impressorasApi } from '@/lib/api'
 import { Botao } from '@/componentes/ui/Botao'
@@ -35,7 +36,7 @@ export function ModalImpressora({ aberto, impressora, onFechar, onSalvo }: Props
   const [erro, setErro] = useState('')
   const { confirmar, Confirmacao } = useConfirmacao()
 
-  useEffect(() => {
+  useAoMudar([impressora, aberto], () => {
     if (impressora) {
       setForm({
         nome: impressora.nome,
@@ -53,7 +54,7 @@ export function ModalImpressora({ aberto, impressora, onFechar, onSalvo }: Props
       setForm(padrao)
     }
     setErro('')
-  }, [impressora, aberto])
+  })
 
   const num = (campo: keyof typeof padrao, v: string) =>
     setForm({ ...form, [campo]: +v })

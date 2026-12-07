@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useAoMudar } from '@/hooks/useAoMudar'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import Link from 'next/link'
 import { estoqueApi, coresApi } from '@/lib/api'
@@ -37,32 +38,33 @@ const formVazio = {
   ativo: true,
 }
 
+function formDeMaterial(material: Material | null) {
+  if (!material) return formVazio
+  return {
+    nome: material.nome,
+    descricao: material.descricao ?? '',
+    categoria: material.categoria,
+    unidadeMedida: material.categoria === 'filamento' ? UNIDADE_FILAMENTO : material.unidadeMedida,
+    estoqueMinimo: Number(material.estoqueMinimo),
+    custoMedioUnitario: Number(material.custoMedioUnitario),
+    tipoMaterial: material.tipoMaterial ?? 'PLA',
+    cor: material.cor ?? '',
+    corId: material.corId ?? '',
+    marca: material.marca ?? '',
+    ativo: material.ativo,
+  }
+}
+
 export function ModalMaterial({ aberto, material, onFechar, onSalvo }: Props) {
   const [aba, setAba] = useState('cadastro')
-  const [form, setForm] = useState(formVazio)
+  const [form, setForm] = useState(() => formDeMaterial(material))
   const [erro, setErro] = useState('')
 
-  useEffect(() => {
-    if (material) {
-      setForm({
-        nome: material.nome,
-        descricao: material.descricao ?? '',
-        categoria: material.categoria,
-        unidadeMedida: material.categoria === 'filamento' ? UNIDADE_FILAMENTO : material.unidadeMedida,
-        estoqueMinimo: Number(material.estoqueMinimo),
-        custoMedioUnitario: Number(material.custoMedioUnitario),
-        tipoMaterial: material.tipoMaterial ?? 'PLA',
-        cor: material.cor ?? '',
-        corId: material.corId ?? '',
-        marca: material.marca ?? '',
-        ativo: material.ativo,
-      })
-    } else {
-      setForm(formVazio)
-    }
+  useAoMudar([material, aberto], () => {
+    setForm(formDeMaterial(material))
     setAba('cadastro')
     setErro('')
-  }, [material, aberto])
+  })
 
   const movimentacoes = useQuery({
     queryKey: ['movimentacoes-material', material?.id],

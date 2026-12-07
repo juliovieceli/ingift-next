@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
+import { useAoMudar } from '@/hooks/useAoMudar'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { authApi, type SessaoPublica } from '@/lib/api'
 import { ModalLogin } from '@/componentes/ModalLogin'
@@ -12,10 +13,20 @@ export function MenuMinhaConta() {
   const searchParams = useSearchParams()
   const [sessao, setSessao] = useState<SessaoPublica | null>(null)
   const [aberto, setAberto] = useState(false)
-  const [loginAberto, setLoginAberto] = useState(false)
-  const [loginRedirect, setLoginRedirect] = useState<string | null>(null)
-  const [loginConfirmado, setLoginConfirmado] = useState(false)
+  const [loginManual, setLoginManual] = useState(false)
+  const [ignorarQuery, setIgnorarQuery] = useState(false)
+  const [redirectManual, setRedirectManual] = useState<string | null>(null)
+  const [confirmadoManual, setConfirmadoManual] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const queryLogin = searchParams.get('login') === '1'
+
+  useAoMudar([queryLogin], () => {
+    if (!queryLogin) setIgnorarQuery(false)
+  })
+
+  const loginAberto = loginManual || (queryLogin && !ignorarQuery && !sessao?.logado)
+  const loginRedirect = loginManual ? redirectManual : searchParams.get('redirect')
+  const loginConfirmado = loginManual ? confirmadoManual : searchParams.get('confirmado') === '1'
 
   async function carregarSessao() {
     try {
@@ -42,24 +53,18 @@ export function MenuMinhaConta() {
   }, [])
 
   useEffect(() => {
-    if (searchParams.get('login') !== '1') return
-    if (sessao?.logado) {
-      const dest = searchParams.get('redirect')
-      if (dest) {
-        router.replace(dest)
-        return
-      }
-      if (sessao.papel === 'admin') {
-        router.replace('/admin')
-        return
-      }
-      router.replace(pathname || '/')
+    if (!queryLogin || !sessao?.logado) return
+    const dest = searchParams.get('redirect')
+    if (dest) {
+      router.replace(dest)
       return
     }
-    setLoginRedirect(searchParams.get('redirect'))
-    setLoginConfirmado(searchParams.get('confirmado') === '1')
-    setLoginAberto(true)
-  }, [searchParams, sessao, router, pathname])
+    if (sessao.papel === 'admin') {
+      router.replace('/admin')
+      return
+    }
+    router.replace(pathname || '/')
+  }, [queryLogin, searchParams, sessao, router, pathname])
 
   useEffect(() => {
     if (!aberto) return
@@ -88,7 +93,8 @@ export function MenuMinhaConta() {
   }
 
   function fecharLogin() {
-    setLoginAberto(false)
+    setLoginManual(false)
+    setIgnorarQuery(true)
     limparQueryLogin()
   }
 
@@ -124,9 +130,10 @@ export function MenuMinhaConta() {
           <button
             type="button"
             onClick={() => {
-              setLoginRedirect(null)
-              setLoginConfirmado(false)
-              setLoginAberto(true)
+              setRedirectManual(null)
+              setConfirmadoManual(false)
+              setIgnorarQuery(false)
+              setLoginManual(true)
             }}
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-secondary-500 px-3 py-1.5 text-sm font-medium text-[var(--secundaria-fg)] transition hover:bg-secondary-400"
           >
