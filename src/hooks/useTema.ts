@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useSyncExternalStore } from 'react'
 
 export type ModoTema = 'light' | 'dark' | 'sistema'
 
@@ -16,12 +16,19 @@ function lerPreferencia(): ModoTema {
   return 'sistema'
 }
 
-export function useTema() {
-  const [modo, setModo] = useState<ModoTema>('sistema')
+const ouvintes = new Set<() => void>()
 
-  useEffect(() => {
-    setModo(lerPreferencia())
-  }, [])
+function assinarTema(ouvir: () => void) {
+  ouvintes.add(ouvir)
+  return () => ouvintes.delete(ouvir)
+}
+
+function emitirTema() {
+  ouvintes.forEach((ouvir) => ouvir())
+}
+
+export function useTema() {
+  const modo = useSyncExternalStore(assinarTema, lerPreferencia, () => 'sistema' as ModoTema)
 
   useEffect(() => {
     aplicarTema(modo)
@@ -36,7 +43,7 @@ export function useTema() {
   const alternar = useCallback(() => {
     const proximo = document.documentElement.classList.contains('dark') ? 'light' : 'dark'
     localStorage.setItem(CHAVE, proximo)
-    setModo(proximo)
+    emitirTema()
   }, [])
 
   return { modo, alternar }

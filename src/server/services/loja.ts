@@ -132,7 +132,7 @@ export async function atualizarCarrinho(input: {
       textoPersonalizado?: string
     }[]
   }
-  let itens = [...(atual?.itens ?? [])]
+  const itens = [...(atual?.itens ?? [])]
   const chave = (i: { portfolioItemId: string; skuId?: string }) =>
     `${i.portfolioItemId}:${i.skuId ?? ''}`
   const alvo = `${portfolioItemId}:${skuId ?? ''}`

@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    env:
+      # Valores fictícios: o build não chama serviços externos, mas algumas
+      # variáveis públicas são lidas na compilação.
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      NEXT_PUBLIC_SUPABASE_URL: http://localhost:54321
+      NEXT_PUBLIC_GA_ID: G-CI00000000
+      NEXT_PUBLIC_GSC_VERIFICATION: ci-verification
+      SUPABASE_URL: http://localhost:54321
+      SUPABASE_PUBLISHABLE_KEY: ci-publishable-key
+      SUPABASE_SECRET_KEY: ci-secret-key
+      PAYMENT_PROVIDER: stripe
+      STRIPE_SECRET_KEY: sk_test_ci
+      STRIPE_WEBHOOK_SECRET: whsec_ci
+      FRETE_PROVIDER: superfrete
+      SUPERFRETE_SANDBOX: "true"
+      SUPERFRETE_TOKEN: ci-superfrete-token
+      SUPERFRETE_USER_AGENT: InGift CI (ci@example.com)
+      SUPERFRETE_WEBHOOK_SECRET: ci-frete-secret
+      RESEND_API_KEY: re_ci
+      RESEND_FROM: InGift <ci@example.com>
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

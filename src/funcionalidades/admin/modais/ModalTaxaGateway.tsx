@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useAoMudar } from '@/hooks/useAoMudar'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Botao } from '@/componentes/ui/Botao'
 import { Checkbox } from '@/componentes/ui/Checkbox'
@@ -26,14 +27,14 @@ export function ModalTaxaGateway({ aberto, taxa, onFechar, onSalvo }: Props) {
   const [ativo, setAtivo] = useState(true)
   const [erro, setErro] = useState('')
 
-  useEffect(() => {
+  useAoMudar([taxa, aberto], () => {
     if (!taxa) return
     setPercentualPct(String(Number(taxa.percentual) * 100))
     setTaxaFixa(String(Number(taxa.taxaFixa)))
     setPadraoPresencial(Boolean(taxa.padraoPresencial))
     setAtivo(Boolean(taxa.ativo))
     setErro('')
-  }, [taxa, aberto])
+  })
 
   const salvar = useMutation({
     mutationFn: async () => {

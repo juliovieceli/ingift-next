@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useAoMudar } from '@/hooks/useAoMudar'
 import { selecionarTextoAoFocar } from '@/lib/selecionarAoFocar'
 import { useMutation } from '@tanstack/react-query'
 import { clientesApi } from '@/lib/api'
@@ -28,27 +29,28 @@ const vazio = {
   ativo: true,
 }
 
+function formDeCliente(cliente: Cliente | null) {
+  if (!cliente) return vazio
+  return {
+    nome: cliente.nome,
+    telefone: cliente.telefone ?? '',
+    email: cliente.email ?? '',
+    documento: cliente.documento ?? '',
+    endereco: cliente.endereco ?? '',
+    observacoes: cliente.observacoes ?? '',
+    ativo: cliente.ativo,
+  }
+}
+
 export function ModalCliente({ aberto, cliente, onFechar, onSalvo }: Props) {
-  const [form, setForm] = useState(vazio)
+  const [form, setForm] = useState(() => formDeCliente(cliente))
   const [erro, setErro] = useState('')
   const { confirmar, Confirmacao } = useConfirmacao()
 
-  useEffect(() => {
-    if (cliente) {
-      setForm({
-        nome: cliente.nome,
-        telefone: cliente.telefone ?? '',
-        email: cliente.email ?? '',
-        documento: cliente.documento ?? '',
-        endereco: cliente.endereco ?? '',
-        observacoes: cliente.observacoes ?? '',
-        ativo: cliente.ativo,
-      })
-    } else {
-      setForm(vazio)
-    }
+  useAoMudar([cliente, aberto], () => {
+    setForm(formDeCliente(cliente))
     setErro('')
-  }, [cliente, aberto])
+  })
 
   const salvar = useMutation({
     mutationFn: async () => {

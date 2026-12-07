@@ -4,8 +4,9 @@ export type ConteudoMarca = {
   exibirLogoHero: boolean
 }
 
+/** Arquivo real da marca ainda não está no repositório; o SVG é só um espaço reservado. */
 export const MARCA_PADRAO: ConteudoMarca = {
-  urlLogo: '/marca/sublogo.png',
+  urlLogo: '/marca/logo-placeholder.svg',
   nomeMarca: '',
   exibirLogoHero: false,
 }

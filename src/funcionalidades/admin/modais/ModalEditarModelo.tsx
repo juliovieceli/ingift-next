@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useAoMudar } from '@/hooks/useAoMudar'
 import { useMutation } from '@tanstack/react-query'
 import { Botao } from '@/componentes/ui/Botao'
 import { CampoImagensCms } from '@/componentes/ui/CampoImagensCms'
@@ -23,14 +24,14 @@ export function ModalEditarModelo({ aberto, modelo, onFechar, onSalvo }: Props) 
   const [urlsImagem, setUrlsImagem] = useState<string[]>([])
   const [erro, setErro] = useState('')
 
-  useEffect(() => {
+  useAoMudar([modelo, aberto], () => {
     if (!modelo || !aberto) return
     setNome(modelo.nome)
     setObservacoes(modelo.observacoes ?? '')
     setUrlModelo(modelo.urlModelo ?? '')
     setUrlsImagem(modelo.urlsImagem ?? [])
     setErro('')
-  }, [modelo, aberto])
+  })
 
   const salvar = useMutation({
     mutationFn: async () => {

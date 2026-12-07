@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useAoMudar } from '@/hooks/useAoMudar'
 import { useMutation } from '@tanstack/react-query'
 import { configuracoesApi } from '@/lib/api'
 import { Botao } from '@/componentes/ui/Botao'
@@ -33,7 +34,7 @@ export function ModalStatusOrcamento({ aberto, status, onFechar, onSalvo }: Prop
   const [form, setForm] = useState(vazio)
   const [erro, setErro] = useState('')
 
-  useEffect(() => {
+  useAoMudar([status, aberto], () => {
     if (status) {
       setForm({
         codigo: status.codigo,
@@ -51,7 +52,7 @@ export function ModalStatusOrcamento({ aberto, status, onFechar, onSalvo }: Prop
       setForm(vazio)
     }
     setErro('')
-  }, [status, aberto])
+  })
 
   const salvar = useMutation({
     mutationFn: async () => {

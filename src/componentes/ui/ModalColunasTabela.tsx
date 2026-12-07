@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useAoMudar } from '@/hooks/useAoMudar'
 import { Botao } from '@/componentes/ui/Botao'
 import { Modal } from '@/componentes/ui/Modal'
 
@@ -28,9 +29,9 @@ export function ModalColunasTabela({
 }: Props) {
   const [selecionadas, setSelecionadas] = useState<string[]>(visiveis)
 
-  useEffect(() => {
+  useAoMudar([aberto, visiveis], () => {
     if (aberto) setSelecionadas(visiveis)
-  }, [aberto, visiveis])
+  })
 
   const alternar = (id: string, obrigatoria?: boolean, ocultavel?: boolean) => {
     if (obrigatoria || ocultavel === false) return

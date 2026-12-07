@@ -19,7 +19,12 @@ npm install
 npm run dev
 ```
 
-Variáveis em `.env.local` — ver `.env.example`. **Nunca** exponha `SUPABASE_SECRET_KEY` nem `RESEND_API_KEY` no client.
+`.env.example` lista cada variável que o código lê, com um valor de exemplo e um comentário. Copie para `.env.local` e substitua os segredos. **Nunca** exponha `SUPABASE_SECRET_KEY` nem `RESEND_API_KEY` no client.
+
+```bash
+npm test
+npm run lint
+```
 
 ### Sandbox Stripe + SuperFrete
 

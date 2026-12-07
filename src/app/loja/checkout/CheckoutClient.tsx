@@ -29,17 +29,22 @@ export default function CheckoutClient() {
   const [opcoesFrete, setOpcoesFrete] = useState<FreteOpcao[]>([])
   const [freteSelecionado, setFreteSelecionado] = useState<FreteOpcao | null>(null)
   const [subtotal, setSubtotal] = useState(0)
-  const [erro, setErro] = useState('')
+  const [erroForm, setErro] = useState<string | null>(null)
   const [carregando, setCarregando] = useState(false)
+  const mensagemCancelado =
+    params.get('cancelado') === '1' ? 'Pagamento cancelado. Você pode tentar novamente.' : ''
+  const erro = erroForm ?? mensagemCancelado
 
   useEffect(() => {
-    if (params.get('cancelado') === '1') {
-      setErro('Pagamento cancelado. Você pode tentar novamente.')
-    }
+    let cancelado = false
     lojaApi.carrinho(true).then((data) => {
+      if (cancelado) return
       const d = data as { subtotal?: number }
       setSubtotal(Number(d.subtotal ?? 0))
     })
+    return () => {
+      cancelado = true
+    }
   }, [params])
 
   useEffect(() => {

@@ -1,23 +1,29 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+
+function assinarReducao(ouvir: () => void) {
+  const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+  media.addEventListener('change', ouvir)
+  return () => media.removeEventListener('change', ouvir)
+}
+
+function lerReducao() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
 
 export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(threshold = 0.12) {
   const ref = useRef<T>(null)
-  const [visivel, setVisivel] = useState(false)
+  const [revelado, setRevelado] = useState(false)
+  const reduzir = useSyncExternalStore(assinarReducao, lerReducao, () => false)
 
   useEffect(() => {
+    if (reduzir) return
     const el = ref.current
     if (!el) return
-
-    const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduzir) {
-      setVisivel(true)
-      return
-    }
 
     const obs = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setVisivel(true)
+          setRevelado(true)
           obs.disconnect()
         }
       },
@@ -26,7 +32,9 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(threshol
 
     obs.observe(el)
     return () => obs.disconnect()
-  }, [threshold])
+  }, [threshold, reduzir])
+
+  const visivel = reduzir || revelado
 
   return { ref, visivel, className: visivel ? 'reveal reveal-visible' : 'reveal' }
 }
